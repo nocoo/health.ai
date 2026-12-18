@@ -48,7 +48,7 @@ Create a named, write-only token in Connect; plaintext is shown once. Send Beare
 
 ## Development
 
-Requires Bun 1.4 and Node.js 26.x LTS (see `.node-version`, 26.12.1 in CI).
+Requires Bun 1.4 and Node.js 26.x LTS (see `.node-version`, 26.15.1 in CI).
 
 ```sh
 bun install --frozen-lockfile

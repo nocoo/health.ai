@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.0.11 — 2026-12-19
+
+- Bump `nocoo/base-ci` from `v2026.26` to `v2026.27` and Node.js to `26.15.1` (CVE-2026-143945).
+- Migrate deployment tooling to Cloudflare CLI (`cf` 1.0), bump `semver` to `7.8.6`, and standardize `AGENTS.md` since `v2.0.10`.
+
 ## v2.0.10 — 2026-11-20
 
 - Upgrade `@nocoo/basalt` to `^3.5.1` (`3.5.1`) and remove `lucide-react` by rewriting icon imports to `@nocoo/basalt/icons`.
