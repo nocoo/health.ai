@@ -178,6 +178,7 @@ export async function getCloudflareAccessHeader(
 		if (isNoEnt) {
 			throw new Error(
 				`未找到 cloudflared 命令。\n生产环境导入需要通过 Cloudflare Access 认证。\n请先安装 cloudflared 并完成登录：\n  brew install cloudflared\n  cloudflared access login ${appUrl}`,
+				{ cause: error },
 			);
 		}
 		const exitCode =
@@ -186,6 +187,7 @@ export async function getCloudflareAccessHeader(
 				: "unknown";
 		throw new Error(
 			`获取 Cloudflare Access Token 失败 (退出代码/错误码: ${exitCode})。\n请确认已安装并登录 Access:\n  cloudflared access login ${appUrl}`,
+			{ cause: error },
 		);
 	}
 }
@@ -227,7 +229,7 @@ export async function runImportCli(
 	}
 
 	const resolvedPath = resolve(process.cwd(), options.filePath);
-	let fileSize = 0;
+	let fileSize: number;
 	try {
 		const stat = statSync(resolvedPath);
 		if (!stat.isFile() && !(options.provider !== "footprint" && stat.isDirectory())) {
@@ -441,9 +443,8 @@ async function runPixiuCli(
 	getAccess?: (url: string) => Promise<Record<string, string>>,
 ): Promise<number> {
 	try {
-		const { createPixiuClient, readPixiuFiles, uploadPixiuPlan } = await import(
-			"../src/services/pixiu-client"
-		);
+		const { createPixiuClient, readPixiuFiles, uploadPixiuPlan } =
+			await import("../src/services/pixiu-client");
 		const paths = statSync(path).isDirectory()
 			? (await readdir(path, { withFileTypes: true }))
 					.filter((entry) => entry.isFile() && /\.csv$/i.test(entry.name))

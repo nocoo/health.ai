@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { buildDayInsights } from "../../../src/models/day-insights";
 import { buildDayPlaces } from "../../../src/models/day-places";
 import type { NamedPlace } from "../../../src/models/general-settings";

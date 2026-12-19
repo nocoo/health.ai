@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { fetchSources } from "../../../../src/services/sources-service";
 import { jsonResponse, sourceFixture, stubFetch } from "../helpers";
 

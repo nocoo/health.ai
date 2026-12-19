@@ -1,28 +1,27 @@
-# L1 + G1 against the Git index snapshot.
-set -e
-command -v git >/dev/null 2>&1 || {
-	echo "pre-commit: git is required" >&2
-	exit 1
-}
-command -v bun >/dev/null 2>&1 || {
-	echo "pre-commit: bun is required" >&2
-	exit 1
-}
-command -v node >/dev/null 2>&1 || {
-	echo "pre-commit: node is required" >&2
-	exit 1
-}
+#!/usr/bin/env sh
+# Check-only L1 + S1 + S2 + G1 against the Git index snapshot.
+set -eu
+
+for tool in git bun node gitleaks; do
+	command -v "$tool" >/dev/null 2>&1 || {
+		echo "pre-commit: $tool is required" >&2
+		exit 1
+	}
+done
+
+bun fmt --check --staged --no-script
+bun lint --staged --no-script --max-warnings=0
 
 snapshot=
 active_check=
 interrupt() {
 	trap '' INT TERM HUP
 	if [ -n "$active_check" ]; then
-		kill "-$1" "$active_check" 2>/dev/null || :
+		kill -TERM "$active_check" 2>/dev/null || :
 		wait "$active_check" 2>/dev/null || :
 		active_check=
 	fi
-	exit "$2"
+	exit "$1"
 }
 cleanup() {
 	status=$?
@@ -34,12 +33,12 @@ cleanup() {
 	exit "$status"
 }
 trap cleanup EXIT
-trap 'interrupt INT 130' INT
-trap 'interrupt TERM 143' TERM
-trap 'interrupt HUP 129' HUP
+trap 'interrupt 130' INT
+trap 'interrupt 143' TERM
+trap 'interrupt 129' HUP
 
 snapshot=$(mktemp -d "${TMPDIR:-/tmp}/life-index-XXXXXX")
-git checkout-index --all --prefix="$snapshot/"
+git checkout-index --all --force --prefix="$snapshot/"
 repo=$(git rev-parse --show-toplevel)
 
 if [ ! -d "$repo/node_modules" ]; then
@@ -61,16 +60,15 @@ for entry in "$repo/node_modules"/*; do
 	ln -s "$entry" "$snapshot/node_modules/${entry##*/}"
 done
 ln -s "$repo/node_modules/.bin" "$snapshot/node_modules/.bin"
-mkdir -p "$snapshot/node_modules/.vite" "$snapshot/node_modules/.vitest" "$snapshot/.cache"
+mkdir -p "$snapshot/node_modules/.vite" "$snapshot/.cache"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 export XDG_CACHE_HOME="$snapshot/.cache"
 export XDG_STATE_HOME="$snapshot/.cache"
 PATH="$snapshot/node_modules/.bin:$PATH"
-cd "$snapshot"
 
-run_check() {
-	node scripts/run-hook-command.mjs "$@" &
+run_in_snapshot() {
+	(cd "$snapshot" && exec "$@") &
 	active_check=$!
 	check_status=0
 	wait "$active_check" || check_status=$?
@@ -78,7 +76,8 @@ run_check() {
 	return "$check_status"
 }
 
-run_check node scripts/run-unit-coverage.mjs
-run_check node scripts/verify-coverage-summary.mjs
-run_check bun run typecheck
-run_check bun run lint
+run_in_snapshot bun run typecheck
+run_in_snapshot bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage tests/unit tests/worker scripts/check-node-version.test.mjs
+run_in_snapshot bun scripts/verify-lcov.ts coverage/lcov.info
+
+gitleaks git --staged --no-banner --redact --config="$repo/.gitleaks.toml"

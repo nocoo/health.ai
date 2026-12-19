@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { TrackPoint } from "../../../../src/models/day-insights";
 import * as evidence from "../../../../src/services/health-evidence";
 import { createHealthEvidenceStore } from "../../../../src/viewmodels/health-evidence-view-model";

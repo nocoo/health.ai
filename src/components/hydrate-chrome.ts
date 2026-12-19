@@ -7,13 +7,13 @@ export function hydrateDocumentChrome(): void {
 	if (typeof document === "undefined") {
 		return;
 	}
-	let storedTheme: string | null = null;
+	let storedTheme: string | null;
 	try {
 		storedTheme = window.localStorage.getItem(THEME_KEY);
 	} catch {
 		storedTheme = null;
 	}
-	let prefersDark = false;
+	let prefersDark: boolean;
 	try {
 		prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 	} catch {
@@ -25,7 +25,7 @@ export function hydrateDocumentChrome(): void {
 	root.classList.toggle("light", !isDark);
 	root.dataset.mode = isDark ? "dark" : "light";
 
-	let accent = "primary";
+	let accent: string;
 	try {
 		accent = window.localStorage.getItem(ACCENT_KEY) || "primary";
 	} catch {

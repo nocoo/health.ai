@@ -361,12 +361,14 @@ export function verifyPixiu(db: DatabaseSync, reference: ReturnType<typeof refer
 	const source = db.prepare("SELECT kind, provider FROM sources WHERE id = 'pixiu'").get();
 	check(source?.kind === "import" && source.provider === "pixiu", "Pixiu source metadata mismatch");
 	const receipt = db
-		.prepare(`SELECT f.status, f.total_days AS totalDays, f.total_points AS totalRecords,
+		.prepare(
+			`SELECT f.status, f.total_days AS totalDays, f.total_points AS totalRecords,
 		f.committed_days AS committedDays, f.committed_points AS committedRecords,
 		f.inserted_days AS insertedDays, f.updated_days AS updatedDays, f.unchanged_days AS unchangedDays,
 		f.started_at AS startedAt, f.finished_at AS finishedAt, p.last_imported_at AS importedAt,
 		f.channel, p.last_import_channel AS importedChannel
-		FROM footprint_imports f JOIN provider_state p USING (source_id) WHERE f.source_id = 'pixiu'`)
+		FROM footprint_imports f JOIN provider_state p USING (source_id) WHERE f.source_id = 'pixiu'`,
+		)
 		.get() as unknown as Receipt | undefined;
 	check(
 		receipt?.status === "complete" &&

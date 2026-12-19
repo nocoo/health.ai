@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { CACHE_KINDS, type CacheClearResult, type CacheOverview } from "../../src/models/cache";
 import { handleCacheRequest } from "../../worker/cache";
 import { sqliteD1 } from "../helpers/sqlite-d1";

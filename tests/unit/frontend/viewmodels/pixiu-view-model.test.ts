@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { FootprintImportReceipt } from "../../../../src/models/data-management";
 import { PIXIU_COLUMNS, type PixiuPlan, parsePixiu } from "../../../../src/models/pixiu";
 import {

@@ -292,7 +292,8 @@ export async function handlePostImports(request: Request, env: WorkerEnv): Promi
 
 	for (const rec of validatedRecords) {
 		const id = crypto.randomUUID();
-		const stmt = env.DB.prepare(`
+		const stmt = env.DB.prepare(
+			`
 			INSERT INTO life_events (
 				id, source_id, external_key, occurred_at, end_at, precision, title, content, data, updated_at
 			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -304,7 +305,8 @@ export async function handlePostImports(request: Request, env: WorkerEnv): Promi
 				content = excluded.content,
 				data = excluded.data,
 				updated_at = excluded.updated_at
-		`).bind(
+		`,
+		).bind(
 			id,
 			source,
 			rec.key,
@@ -391,15 +393,19 @@ export async function handlePostConnects(request: Request, env: WorkerEnv): Prom
 	const tokenHash = await sha256(token);
 	const now = Date.now();
 
-	const insertConnectStmt = env.DB.prepare(`
+	const insertConnectStmt = env.DB.prepare(
+		`
 		INSERT INTO connects (id, name, token_hash, prefix, created_at)
 		VALUES (?, ?, ?, ?, ?)
-	`).bind(id, name, tokenHash, prefix, now);
+	`,
+	).bind(id, name, tokenHash, prefix, now);
 
-	const insertSourceStmt = env.DB.prepare(`
+	const insertSourceStmt = env.DB.prepare(
+		`
 		INSERT INTO sources (id, name, kind, provider, created_at)
 		VALUES (?, ?, 'connect', 'connect', ?)
-	`).bind(id, name, now);
+	`,
+	).bind(id, name, now);
 
 	await env.DB.batch([insertConnectStmt, insertSourceStmt]);
 

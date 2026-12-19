@@ -14,7 +14,7 @@ import { ApiError, buildUrl, isAbortError } from "./http";
 
 export interface FootprintClientOptions {
 	baseUrl?: string;
-	fetchFn?: typeof fetch;
+	fetchFn?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 	getHeaders?: () => Promise<HeadersInit>;
 	requestTimeoutMs?: number;
 }

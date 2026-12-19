@@ -150,8 +150,9 @@ export function FootprintPage() {
 							{progress ? (
 								<Text as="p" size="sm" tone="muted">
 									已读 {formatByteSize(progress.bytesRead)}
-									{progress.totalBytes > 0 ? ` / ${formatByteSize(progress.totalBytes)}` : ""} ·{" "}
-									{progress.pointCount.toLocaleString()} 个点
+									{progress.totalBytes > 0
+										? ` / ${formatByteSize(progress.totalBytes)}`
+										: ""} · {progress.pointCount.toLocaleString()} 个点
 								</Text>
 							) : null}
 						</LayerCard.Body>

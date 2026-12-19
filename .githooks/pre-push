@@ -1,3 +1,4 @@
+#!/usr/bin/env sh
 # L2 + G2, each returns a required status.
 bun run test:l2 &
 life_l2_pid=$!

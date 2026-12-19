@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildFinanceDay, createFinanceCollector, formatMinor } from "../../../src/models/finance";
 import {
 	PIXIU_COLUMNS,

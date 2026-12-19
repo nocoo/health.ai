@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import {
 	handleGetGeneralSettings,
 	handlePutGeneralSettings,
@@ -46,7 +46,7 @@ describe("single-owner general settings", () => {
 		expect(await (await handlePutGeneralSettings(request(multiple), env)).json()).toEqual({
 			data: multiple,
 		});
-		expect(await readGeneralSettings(env)).toEqual(multiple);
+		expect(await readGeneralSettings(env)).toEqual(multiple as typeof settings);
 		expect(sqlite.prepare("SELECT COUNT(*) AS n FROM general_settings").get()?.n).toBe(1);
 	});
 	it("leaves identical content and its timestamp unchanged, and replaces only this document", async () => {

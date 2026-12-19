@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import {
 	FOOTPRINT_DAY_MS,
 	FOOTPRINT_MAX_DAY_BYTES,
@@ -84,9 +84,11 @@ describe("Footprint daily storage validation", () => {
 		await expect(validateFootprintDay(envelope([points[2], points[1]]))).rejects.toThrow("排序");
 	});
 
-	it.each([null, false, 3, [], "value"])("rejects a non-object envelope: %j", async (value) => {
-		await expect(validateFootprintDay(value)).rejects.toThrow("JSON 对象");
-	});
+	for (const value of [null, false, 3, [], "value"]) {
+		it(`rejects a non-object envelope: ${JSON.stringify(value)}`, async () => {
+			await expect(validateFootprintDay(value)).rejects.toThrow("JSON 对象");
+		});
+	}
 	it.each([
 		undefined,
 		"2026-09-13",
@@ -116,12 +118,11 @@ describe("Footprint daily storage validation", () => {
 		await expect(validateFootprintDay(envelope([]))).rejects.toThrow("空日");
 		await expect(validateFootprintDay(envelope(null))).rejects.toThrow("空日");
 	});
-	it.each([null, {}, [0, 0, 0], [0, 0, 0, null, null, null, 1]])(
-		"rejects malformed point columns: %j",
-		async (value) => {
+	for (const value of [null, {}, [0, 0, 0], [0, 0, 0, null, null, null, 1]]) {
+		it(`rejects malformed point columns: ${JSON.stringify(value)}`, async () => {
 			await expect(validateFootprintDay(envelope([value]))).rejects.toThrow("六列");
-		},
-	);
+		});
+	}
 	it.each(["0", null, NaN, Infinity, -0.001, 86400, 0.0001, 86399.9999])(
 		"rejects a point outside the UTC day or millisecond precision: %s",
 		async (offset) => {
@@ -157,14 +158,13 @@ describe("Footprint daily storage validation", () => {
 			validateFootprintDay(envelope([[0, 0, 0, elevation, speed, course]])),
 		).rejects.toThrow("有限数值或 null");
 	});
-	it.each([null, false, "1", [0.1], [-1], [2], ["0"], [0, 0], [1, 0]])(
-		"rejects invalid segment boundaries: %j",
-		async (breaks) => {
+	for (const breaks of [null, false, "1", [0.1], [-1], [2], ["0"], [0, 0], [1, 0]]) {
+		it(`rejects invalid segment boundaries: ${JSON.stringify(breaks)}`, async () => {
 			await expect(validateFootprintDay(envelope([point(), point(1)], { breaks }))).rejects.toThrow(
 				"分段索引",
 			);
-		},
-	);
+		});
+	}
 	it("checks real UTF-8 size including metadata, rather than a claimed payloadBytes", async () => {
 		const tupleBytes = encoder.encode(JSON.stringify(point())).length + 1;
 		const headerBytes = encoder.encode(JSON.stringify(envelope([]).data)).length;

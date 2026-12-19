@@ -1,4 +1,5 @@
-import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { DayTimeline, JsonValue, LifeEvent } from "../../../../src/models/types";
 import {
 	buildDayRecords,
@@ -255,26 +256,29 @@ describe("buildDayRecords", () => {
 		expect(buildDayRecords(timelineFixture([[fallback]]), "locations")[0]?.pointCount).toBe(0);
 	});
 
-	it.each<JsonValue>([
+	const nonScalarData: JsonValue[] = [
 		null,
 		"raw text",
 		0,
 		true,
 		[],
 		{ latitude: {}, longitude: false, elevation: [], speed: true, course: null },
-	])("keeps missing or non-scalar coordinate fields inspectable: %j", (data) => {
-		const event = eventFixture({ sourceId: "footprint", data });
-		const rows = buildDayRecords(timelineFixture([[event]]), "locations");
-		expect(rows[0]).toMatchObject({
-			latitude: null,
-			longitude: null,
-			elevation: null,
-			speed: null,
-			course: null,
-			pointCount: null,
+	];
+	for (const data of nonScalarData) {
+		it(`keeps missing or non-scalar coordinate fields inspectable: ${JSON.stringify(data)}`, () => {
+			const event = eventFixture({ sourceId: "footprint", data });
+			const rows = buildDayRecords(timelineFixture([[event]]), "locations");
+			expect(rows[0]).toMatchObject({
+				latitude: null,
+				longitude: null,
+				elevation: null,
+				speed: null,
+				course: null,
+				pointCount: null,
+			});
+			expect(rows[0]?.event).toBe(event);
 		});
-		expect(rows[0]?.event).toBe(event);
-	});
+	}
 
 	it("retains invalid historical times after valid records", () => {
 		const timeline = timelineFixture([

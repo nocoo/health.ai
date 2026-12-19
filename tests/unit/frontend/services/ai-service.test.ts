@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import {
 	fetchAiSettings,
 	fetchDaySummary,
@@ -15,11 +15,11 @@ describe("ai service", () => {
 
 	it("loads AI settings", async () => {
 		const settings = {
-			provider: "workers-ai",
+			provider: "workers-ai" as const,
 			model: "@cf/qwen/qwen3-30b-a3b-fp8",
 			baseURL: "",
-			sdkType: "openai",
-			authType: "apiKey",
+			sdkType: "openai" as const,
+			authType: "apiKey" as const,
 			hasApiKey: false,
 			configured: true,
 		};

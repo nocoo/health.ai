@@ -284,12 +284,14 @@ export async function readGitHubDay(
 			return { events: [], status: { provider: "github", state: "pending", stale: false } };
 		const now = Date.now();
 		const claimed = await withD1Retry(() =>
-			env.DB.prepare(`INSERT INTO github_day_cache
+			env.DB.prepare(
+				`INSERT INTO github_day_cache
 			(account_id, date, timezone, start_at, end_at, lease_token, leased_until) VALUES (?, ?, ?, ?, ?, ?, ?)
 			ON CONFLICT(account_id, date, timezone, start_at, end_at) DO UPDATE SET
 			lease_token = excluded.lease_token, leased_until = excluded.leased_until
 			WHERE github_day_cache.data_json IS NULL AND (github_day_cache.leased_until <= ? OR github_day_cache.lease_token = excluded.lease_token)
-			RETURNING lease_token`)
+			RETURNING lease_token`,
+			)
 				.bind(...bindings, leaseToken, now + 60000, now)
 				.first(),
 		);
@@ -325,9 +327,11 @@ export async function readGitHubDay(
 		if (new TextEncoder().encode(dataJson).byteLength > 1024 * 1024)
 			throw new ApiError(502, "source_incomplete", "GitHub 当天记录超过保存上限，本次未缓存。");
 		await withD1Retry(() =>
-			env.DB.prepare(`UPDATE github_day_cache SET data_json = ?, fetched_at = ?, lease_token = NULL, leased_until = 0
+			env.DB.prepare(
+				`UPDATE github_day_cache SET data_json = ?, fetched_at = ?, lease_token = NULL, leased_until = 0
 			WHERE ${where} AND lease_token = ? AND EXISTS (SELECT 1 FROM day_source_settings
-			WHERE provider = 'github' AND enabled = 1 AND account_id = ?)`)
+			WHERE provider = 'github' AND enabled = 1 AND account_id = ?)`,
+			)
 				.bind(dataJson, Date.now(), ...bindings, leaseToken, row.account_id)
 				.run(),
 		);

@@ -63,9 +63,11 @@ export function healthDayStatements(
 			.bind(day.utcDay, ...bindings),
 		...day.data.series.map((series) =>
 			db
-				.prepare(`INSERT INTO health_series
+				.prepare(
+					`INSERT INTO health_series
 			(utc_day, dimension, part, record_count, first_at, last_at, raw_bytes, payload_bytes, content_hash, body, updated_at)
-			SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard}`)
+			SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard}`,
+				)
 				.bind(
 					day.utcDay,
 					series.dimension,
@@ -114,11 +116,13 @@ export async function readHealthSeries(
 		: "";
 	const { results } = await withD1Retry(() =>
 		db
-			.prepare(`SELECT * FROM health_series
+			.prepare(
+				`SELECT * FROM health_series
 		WHERE utc_day >= ? AND utc_day <= ? ${filter}
 		UNION ALL SELECT * FROM health_series INDEXED BY idx_health_series_overlap
 		WHERE last_at >= utc_day + 86400000 AND utc_day < ? AND first_at < ? AND last_at > ? ${filter}
-		ORDER BY utc_day, dimension, part`)
+		ORDER BY utc_day, dimension, part`,
+			)
 			.bind(dayStart, dayEnd, ...dimensions, dayStart, end, start, ...dimensions)
 			.all<SeriesRow>(),
 	);

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import type {
 	DataOverview,
 	FootprintBatchReceipt,
@@ -89,7 +89,7 @@ describe("Pixiu compact accounting days", () => {
 		const values = await days();
 		expect(await imported(values)).toMatchObject({ insertedDays: 2, committedPoints: 3 });
 		expect(rows()).toHaveLength(2);
-		expect(await readPixiuDays(fixture.env.DB, start, end)).toEqual([values[0]]);
+		expect(await readPixiuDays(fixture.env.DB, start, end)).toEqual(values.slice(0, 1));
 		expect(await readPixiuDays(fixture.env.DB, start - 86_400_000, start)).toEqual([]);
 		const overview = await json<DataOverview>(await req("/api/data/overview"));
 		expect(overview.providers.find((provider) => provider.id === "pixiu")).toMatchObject({
@@ -102,7 +102,7 @@ describe("Pixiu compact accounting days", () => {
 			payloadBytes: values.reduce((sum, day) => sum + day.payloadBytes, 0),
 		});
 		const query = await json<{ days: PixiuDay[] }>(await req(`${prefix}/days?${range}`));
-		expect(query.days).toEqual([values[0]]);
+		expect(query.days).toEqual(values.slice(0, 1));
 	});
 	it("keeps current hashes/timestamps on replay and replaces whole days on A → B → A", async () => {
 		const original = await days();
@@ -120,7 +120,7 @@ describe("Pixiu compact accounting days", () => {
 			updatedDays: 1,
 			committedPoints: 2,
 		});
-		expect(await readPixiuDays(fixture.env.DB, start, end)).toEqual([original[0]]);
+		expect(await readPixiuDays(fixture.env.DB, start, end)).toEqual(original.slice(0, 1));
 	});
 	it("replays batch receipts, protects leases and never trusts claimed totals or hashes", async () => {
 		const values = await days();

@@ -7,12 +7,7 @@ export type Precision = "day" | "hour" | "minute" | "second";
 export type ImportSourceId = "apple-health" | "footprint" | "pixiu" | "journal";
 export type SourceKind = "import" | "connect" | "external";
 export type JsonValue =
-	| null
-	| boolean
-	| number
-	| string
-	| JsonValue[]
-	| { [key: string]: JsonValue };
+	null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 export interface ImportRecord {
 	key: string;

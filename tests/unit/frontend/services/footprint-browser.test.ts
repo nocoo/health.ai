@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { FootprintImportReceipt } from "../../../../src/models/data-management";
 import type { FootprintPlan } from "../../../../src/models/footprint";
 import {
@@ -463,18 +463,16 @@ describe("FootprintBrowserSession", () => {
 	});
 
 	it("binds the dedicated worker entry", async () => {
-		const { bindFootprintWorker } = await import(
-			"../../../../src/services/footprint-import.worker"
-		);
+		const { bindFootprintWorker } =
+			await import("../../../../src/services/footprint-import.worker");
 		const scope = {
 			onmessage: null as ((event: MessageEvent<FootprintWorkerIn>) => void) | null,
 			postMessage: (_message: FootprintWorkerOut) => {},
 		};
 		bindFootprintWorker(scope);
 		expect(typeof scope.onmessage).toBe("function");
-		const { maybeBindDedicatedWorker } = await import(
-			"../../../../src/services/footprint-import.worker"
-		);
+		const { maybeBindDedicatedWorker } =
+			await import("../../../../src/services/footprint-import.worker");
 		vi.stubGlobal("self", scope);
 		maybeBindDedicatedWorker();
 		vi.unstubAllGlobals();

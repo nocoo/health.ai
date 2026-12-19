@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { gpsDistanceMeters } from "../../../src/models/day-insights";
 import {
 	emptyGeneralSettings,
@@ -25,14 +25,17 @@ describe("general settings validation", () => {
 		expect(emptyGeneralSettings().places).toEqual([]);
 	});
 	it("preserves user context and normalizes labels and timezone aliases", () => {
+		const expectedTimeZone = new Intl.DateTimeFormat("en", {
+			timeZone: "Etc/UTC",
+		}).resolvedOptions().timeZone;
 		expect(
 			validateGeneralSettings({
 				places: [{ ...home, label: "  家  " }],
 				routine: { ...routine, timeZone: "Etc/UTC" },
 			}),
-		).toEqual({ places: [home], routine: { ...routine, timeZone: "UTC" } });
+		).toEqual({ places: [home], routine: { ...routine, timeZone: expectedTimeZone } });
 	});
-	it.each([
+	const invalidDocuments = [
 		null,
 		[],
 		{},
@@ -45,9 +48,12 @@ describe("general settings validation", () => {
 		{ places: [], routine: { ...routine, timeZone: "Mars/Olympus" } },
 		{ places: [], routine: { ...routine, timeZone: "" } },
 		{ places: [], routine: { ...routine, utcOffset: 480 } },
-	])("rejects invalid document %#", (input) => {
-		expect(() => validateGeneralSettings(input)).toThrow();
-	});
+	];
+	for (const [index, input] of invalidDocuments.entries()) {
+		it(`rejects invalid document ${index}`, () => {
+			expect(() => validateGeneralSettings(input)).toThrow();
+		});
+	}
 	it.each([
 		{ id: "../home" },
 		{ label: " " },

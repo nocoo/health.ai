@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { DayInsights } from "../../src/models/day-insights";
 import type { GeneralSettings } from "../../src/models/general-settings";
 import type { LifeEvent, Precision } from "../../src/models/types";

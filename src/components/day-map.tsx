@@ -90,7 +90,6 @@ export function DayMap({
 		let cancelled = false;
 		let map: import("leaflet").Map | undefined;
 		let observer: ResizeObserver | undefined;
-		let visibility: IntersectionObserver | undefined;
 		let started = false;
 		const initialize = async () => {
 			if (started || cancelled) return;
@@ -229,10 +228,10 @@ export function DayMap({
 			}
 		};
 		// Every expanded visit has a place in the layout; initialize tiles only near the viewport.
-		visibility = new IntersectionObserver(
+		const visibility = new IntersectionObserver(
 			(entries) => {
 				if (entries.some((entry) => entry.isIntersecting)) {
-					visibility?.disconnect();
+					visibility.disconnect();
 					void initialize();
 				}
 			},
@@ -241,7 +240,7 @@ export function DayMap({
 		visibility.observe(container);
 		return () => {
 			cancelled = true;
-			visibility?.disconnect();
+			visibility.disconnect();
 			delete container.dataset.mapLoaded;
 			observer?.disconnect();
 			if (map) {

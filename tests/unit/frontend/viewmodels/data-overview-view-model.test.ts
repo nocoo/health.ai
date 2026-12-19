@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { abortError } from "../helpers";
 
 vi.mock("../../../../src/services/http", async () => {
@@ -327,9 +327,9 @@ describe("dataOverviewStore", () => {
 	it("loads overview and target together", async () => {
 		apiGetMock.mockImplementation(async (path: string) => {
 			if (path === "/api/data/overview") {
-				return overview;
+				return overview as never;
 			}
-			return { target: "local" };
+			return { target: "local" } as never;
 		});
 		await dataOverviewStore.getState().load();
 		expect(dataOverviewStore.getState()).toMatchObject({
@@ -367,9 +367,9 @@ describe("dataOverviewStore", () => {
 		apiGetMock.mockResolvedValue(overview);
 		apiGetMock.mockImplementation(async (path: string) => {
 			if (path === "/api/data/overview") {
-				return overview;
+				return overview as never;
 			}
-			return { target: "production" };
+			return { target: "production" } as never;
 		});
 		await dataOverviewStore.getState().retry();
 		expect(dataOverviewStore.getState().target).toBe("production");
@@ -393,7 +393,7 @@ describe("dataOverviewStore", () => {
 		"ignores a superseded request that later %ss",
 		async (outcome) => {
 			const pending = deferred<DataOverview>();
-			apiGetMock.mockImplementationOnce(() => pending.promise);
+			apiGetMock.mockImplementationOnce(() => pending.promise as never);
 			apiGetMock.mockResolvedValueOnce({ target: "local" });
 			const first = dataOverviewStore.getState().load();
 			const signal = apiGetMock.mock.calls[0]?.[2];
@@ -402,8 +402,9 @@ describe("dataOverviewStore", () => {
 				target: "production",
 				computedAt: "2026-09-15T00:00:00Z",
 			};
-			apiGetMock.mockImplementation(async (path: string) =>
-				path === "/api/data/overview" ? latest : { target: "production" },
+			apiGetMock.mockImplementation(
+				async (path: string) =>
+					(path === "/api/data/overview" ? latest : { target: "production" }) as never,
 			);
 			await dataOverviewStore.getState().load();
 			expect(signal?.aborted).toBe(true);
@@ -424,7 +425,7 @@ describe("dataOverviewStore", () => {
 
 	it("reset cancels loading and prevents a late response from repopulating the page", async () => {
 		const pending = deferred<DataOverview>();
-		apiGetMock.mockImplementationOnce(() => pending.promise);
+		apiGetMock.mockImplementationOnce(() => pending.promise as never);
 		apiGetMock.mockResolvedValueOnce({ target: "local" });
 		const loading = dataOverviewStore.getState().load();
 		const signal = apiGetMock.mock.calls[0]?.[2];

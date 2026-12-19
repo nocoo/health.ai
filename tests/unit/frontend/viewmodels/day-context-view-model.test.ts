@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { DaySun, DayWeather } from "../../../../src/models/day-context";
 import type { TrackPoint } from "../../../../src/models/day-insights";
 import type { DayPlaces, GpsPlace } from "../../../../src/models/day-places";

@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "bun:test";
 import { packHealthDay } from "../../../../src/models/apple-health";
 import {
 	HEALTH_LIMITS,
@@ -87,7 +87,7 @@ function attachment(path: string): HealthFile {
 describe("Apple Health HTTP client", () => {
 	it("uses protected provider endpoints, encoded IDs and explicit story/all reads", async () => {
 		const fetchFn = vi
-			.fn<typeof fetch>()
+			.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>()
 			.mockImplementation(async () => Response.json({ data: receipt }));
 		const api = createHealthClient({ baseUrl: "https://life.invalid/", fetchFn });
 		const day = plan.days[0];

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { buildDayInsights } from "../../../../src/models/day-insights";
 import {
 	FOOTPRINT_DAY_MS,
@@ -132,10 +132,14 @@ describe("events service", () => {
 		const midnight = Date.parse("2026-09-13T00:00:00Z");
 		const points: FootprintPoint[] = [
 			[0, 0, 0, null, null, null],
-			...Array.from(
-				{ length: 12 },
-				(_, index): FootprintPoint => [60, 0, index / 100_000, null, null, null],
-			),
+			...Array.from({ length: 12 }, (_, index): FootprintPoint => [
+				60,
+				0,
+				index / 100_000,
+				null,
+				null,
+				null,
+			]),
 			[120, 0, 12 / 100_000, null, null, null],
 		];
 		stubFetch(

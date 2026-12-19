@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildDayInsights } from "../../../src/models/day-insights";
 import { buildHealthStory, type SleepNight } from "../../../src/models/health-insights";
 import {
@@ -78,24 +78,27 @@ describe("health measurement provenance", () => {
 			quantitySample(event({ data: { sourceName: "计步", device: "手机" } }), 1).priority,
 		).toBe(2);
 	});
-	it.each<JsonValue>([
+	const malformedData: JsonValue[] = [
 		null,
 		[],
 		"unknown",
 		{ sourceName: 8 },
 		{ creationDate: "invalid" },
 		{ creationDate: 10 },
-	])("retains a sample with missing/malformed provenance: %j", (data) => {
-		const measured = quantitySample(event({ data }), 12);
-		expect(measured).toMatchObject({
-			start,
-			end: start,
-			value: 12,
-			priority: 1,
-			source: "Apple 健康\0",
-			createdAt: 0,
+	];
+	for (const data of malformedData) {
+		it(`retains a sample with missing/malformed provenance: ${JSON.stringify(data)}`, () => {
+			const measured = quantitySample(event({ data }), 12);
+			expect(measured).toMatchObject({
+				start,
+				end: start,
+				value: 12,
+				priority: 1,
+				source: "Apple 健康\0",
+				createdAt: 0,
+			});
 		});
-	});
+	}
 });
 
 describe("overlap-aware sensor quantity integration", () => {

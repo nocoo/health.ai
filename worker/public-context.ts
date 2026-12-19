@@ -362,12 +362,11 @@ export async function getDayWeather(
 			const rawJson = await fetchPublicJson(url);
 			const weather = readDayWeather(rawJson, query, historical ? "historical" : "forecast");
 
-			let expiresAt: number | null = null;
-			if (historical) {
-				expiresAt = weather.complete ? null : now + INCOMPLETE_WEATHER_TTL_MS;
-			} else {
-				expiresAt = now + RECENT_WEATHER_TTL_MS;
-			}
+			const expiresAt = historical
+				? weather.complete
+					? null
+					: now + INCOMPLETE_WEATHER_TTL_MS
+				: now + RECENT_WEATHER_TTL_MS;
 
 			return { data: weather, expiresAt, shouldCache: true };
 		},

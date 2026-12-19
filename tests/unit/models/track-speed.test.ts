@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { TrackPoint } from "../../../src/models/day-insights";
 import { estimateTrackSpeeds, nearestTrackPoint, speedBand } from "../../../src/models/track-speed";
 

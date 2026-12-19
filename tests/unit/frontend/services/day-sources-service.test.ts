@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import {
 	fetchDaySourceSettings,
 	fetchDaySources,
@@ -20,7 +20,7 @@ describe("day source HTTP boundary", () => {
 			start: "2026-09-09T16:00:00.000Z",
 			end: "2026-09-10T16:00:00.000Z",
 		};
-		await expect(fetchDaySourceSettings(signal)).resolves.toEqual(response);
+		await expect(fetchDaySourceSettings(signal)).resolves.toEqual(response as never);
 		expect(fetch).toHaveBeenLastCalledWith(
 			"/api/settings/sources",
 			expect.objectContaining({ signal }),

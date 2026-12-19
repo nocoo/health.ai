@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { validateFootprintDay } from "../../../../src/models/footprint";
 import type { SleepNight } from "../../../../src/models/health-insights";
 import { createFootprintClient } from "../../../../src/services/footprint-client";

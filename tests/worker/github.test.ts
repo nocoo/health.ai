@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { decryptApiKey } from "../../worker/ai";
 import { handleDaySourceSettings, readDaySources } from "../../worker/day-sources";
 import { fetchGitHubAccount, fetchGitHubDay } from "../../worker/github";

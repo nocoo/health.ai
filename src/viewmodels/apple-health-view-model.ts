@@ -6,13 +6,7 @@ import { apiGet, isAbortError } from "../services/http";
 import { type LoadStatus, toErrorMessage } from "./errors";
 
 export type HealthStatus =
-	| "idle"
-	| "reading"
-	| "preview"
-	| "uploading"
-	| "success"
-	| "error"
-	| "cancelled";
+	"idle" | "reading" | "preview" | "uploading" | "success" | "error" | "cancelled";
 
 export interface HealthViewState {
 	fileCount: number;

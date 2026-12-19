@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { packHealthDay } from "../../../../src/models/apple-health";
 import type {
 	HealthFileManifest,
@@ -203,17 +203,19 @@ describe("lossless health evidence reads", () => {
 		const calls: string[] = [];
 		vi.stubGlobal(
 			"fetch",
-			vi.fn<typeof fetch>().mockImplementation(async (input) => {
-				const url = new URL(String(input), "https://life.invalid");
-				const path = url.searchParams.get("path");
-				calls.push(path ?? "");
-				const file = path === route.manifest.path ? route : ecg;
-				return Response.json({
-					data: url.searchParams.has("part")
-						? file.parts[Number(url.searchParams.get("part"))]
-						: file.manifest,
-				});
-			}),
+			vi
+				.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>()
+				.mockImplementation(async (input) => {
+					const url = new URL(String(input), "https://life.invalid");
+					const path = url.searchParams.get("path");
+					calls.push(path ?? "");
+					const file = path === route.manifest.path ? route : ecg;
+					return Response.json({
+						data: url.searchParams.has("part")
+							? file.parts[Number(url.searchParams.get("part"))]
+							: file.manifest,
+					});
+				}),
 		);
 		const points = await fetchWorkoutRoute([route.manifest.path, route.manifest.path]);
 		expect(points).toHaveLength(2);

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { DEFAULT_AI_MODEL } from "../../src/models/ai.js";
 import {
 	decryptApiKey,

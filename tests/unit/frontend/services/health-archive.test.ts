@@ -1,5 +1,5 @@
 import { BlobReader, BlobWriter, TextReader, ZipReader, ZipWriter } from "@zip.js/zip.js";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { parseHealthExport } from "../../../../src/models/apple-health";
 import type { HealthNode, HealthStaging } from "../../../../src/models/health-types";
 import { openHealthZip } from "../../../../src/services/health-archive";

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { DaySourcesResult } from "../../../../src/models/day-sources";
 import type { SleepLocation } from "../../../../src/models/health-location";
 import type { DayTimeline, LifeEvent } from "../../../../src/models/types";
@@ -137,7 +137,7 @@ describe("timelineStore", () => {
 		expect(timelineStore.getState().timeline?.totalEvents).toBe(2);
 		expect(timelineStore.getState().insights?.gps).toBe(map);
 		timelineStore.getState().story?.hours.forEach((hour, i) => {
-			expect(hour.visits).toBe(visits?.[i]);
+			expect(hour.visits).toBe(visits?.[i] as typeof hour.visits);
 		});
 		await timelineStore.getState().selectSource("gecko");
 		expect(rawRecords(timelineStore.getState().timeline)).toEqual([event]);
@@ -718,7 +718,7 @@ describe("lazy health records", () => {
 	])(
 		"reuses the ordinary timeline when no health samples exist ($sources)",
 		async ({ sources }) => {
-			fetchSourcesMock.mockResolvedValue(sources);
+			fetchSourcesMock.mockResolvedValue([...sources]);
 			fetchAllEventsMock.mockResolvedValue([journal]);
 			await timelineStore.getState().load();
 			await timelineStore.getState().loadRecords();

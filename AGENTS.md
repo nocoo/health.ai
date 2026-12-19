@@ -5,7 +5,7 @@ Docs: [README](README.md) · [Docs](docs/README.md) · [Architecture](docs/08-ch
 
 ## Commands & Pitfalls
 
-- Runtime: Bun + Node 26.x LTS (`.node-version`), strict TS, Biome (no Next.js/Google OAuth/local SQLite prod); secrets live in ignored `.env*`/`.dev.vars*`.
+- Runtime: Bun 1.5.0 + Node 26.x LTS (`.node-version`; required for `cf` CLI), strict TS (`bun check --no-script`), native `bun fmt` + `bun lint` + `bun test` (no Next.js/Google OAuth/local SQLite prod); secrets live in ignored `.env*`/`.dev.vars*`.
 - Local dev: `bun run db:migrate` (local D1 UUID `00000000-0000-4000-8000-000000000001` in `.cloudflare/state`, `--dir worker/migrations`) then `bun run dev` (`cf dev --mode local`, `https://life.dev.hexly.ai` -> `127.0.0.1:7011`; `37011` unused).
 - `cf` CLI commands: `cf workers types` (`cf-typegen` -> `.cloudflare/types/index.d.ts`), `cf build` (Build Output v1 -> `.cloudflare/output`), `cf deploy --prebuilt --dry-run` (`deploy:check`).
 - Test scripts: `bun run test:l1` (hook probe), `bun run test:l2` (L3 Worker HTTP), `bun run test:l3` (L4 Playwright; Chromium), `bun run gate:security`.
@@ -31,8 +31,9 @@ Docs: [README](README.md) · [Docs](docs/README.md) · [Architecture](docs/08-ch
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml), `quality / Z1: Gate` required on `main`).
 
 - `L2 Runtime`: `N/A` (covered by `L3`/`L4`); full L3 endpoint/method proof and pre-push ref scoping (`<3min`) are `planned`; doc evidence is `manual`.
-- `L1 Unit`: >=90/90/90/85 stmts/lines/fns/branches on `src/{models,services,viewmodels}/` + `worker/` (Views excluded), `allowOnly: false`, 4 strict tsconfigs.
-- `P1 Package` runs `cf deploy --prebuilt --dry-run` on `B1` (`.cloudflare/output`); hooks (`.husky/` via `bun run prepare`) stay check-only and never bypassed.
+- `L1 Unit`: aggregate LCOV `>=90%` lines / `>=90%` functions on `src/{models,services,viewmodels}/` + `worker/` (Views, `**/index.ts`, `**/*.d.ts`, `**/types.ts` excluded), `bun:test/no-focused-tests` + `bun:test/no-disabled-tests` enforced via `S2` `bun lint` (Bun `test.only` exits `0`), 4 strict tsconfigs via `bun check --no-script` (Node 26 required before `cf-typegen`).
+- `bun` gaps: `bun lint` omits Biome `css/*`, `html/*`, `performance/noDelete`, and `security/noSecrets` (covered by `G1` `gitleaks`); `bun fmt` ignores `**/*.md`, `**/*.toml`, `**/*.yml`, `**/*.yaml`, `bun.lock`, `.github/workflows/**`, `assets/**`, `public/**`; `bun test --coverage` emits no `BRF`/`BRH` branch records, ignores `/* v8 ignore */`, and omits unimported files (enforced via `base-ci` `bun-test` `lcov_gate.ts` / `scripts/verify-lcov.ts`).
+- `P1 Package` runs `cf deploy --prebuilt --dry-run` on `B1` (`.cloudflare/output`); hooks (`.githooks/` via `git config core.hooksPath .githooks`) stay check-only and never bypassed.
 
 ## Skills
 

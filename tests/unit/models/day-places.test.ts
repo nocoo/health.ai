@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { gpsDistanceMeters, type TrackPoint } from "../../../src/models/day-insights";
 import { buildDayPlaces, computeObservedMinutes } from "../../../src/models/day-places";
 

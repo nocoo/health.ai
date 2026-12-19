@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { floorToUtcHour, normalizeTimestamp, timestampAtPrecision } from "../../worker/time.js";
 
 describe("worker/time", () => {

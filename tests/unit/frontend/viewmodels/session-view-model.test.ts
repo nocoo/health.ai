@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { abortError, sessionFixture } from "../helpers";
 
 vi.mock("../../../../src/services/session-service", () => ({

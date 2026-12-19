@@ -556,11 +556,13 @@ export async function handleGetDaySummary(env: WorkerEnv, url: URL): Promise<Res
 	});
 
 	const row = await withD1Retry(() =>
-		env.DB.prepare(`
+		env.DB.prepare(
+			`
 		SELECT date, timezone, start_at, end_at, content, provider, model, input_hash, event_count, generated_at
 		FROM day_summaries
 		WHERE date = ? AND timezone = ?
-	`)
+	`,
+		)
 			.bind(query.date, query.timeZone)
 			.first<StoredSummaryRow>(),
 	);

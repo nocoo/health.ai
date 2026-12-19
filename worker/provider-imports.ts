@@ -131,7 +131,8 @@ export async function beginProviderImport(
 		env.DB.prepare(
 			"INSERT INTO sources (id, name, kind, provider, created_at) VALUES (?, ?, 'import', ?, ?) ON CONFLICT(id) DO NOTHING",
 		).bind(provider, name, provider, now),
-		env.DB.prepare(`INSERT INTO footprint_imports
+		env.DB.prepare(
+			`INSERT INTO footprint_imports
 			(source_id, id, expires_at, status, file_name, total_days, total_points, channel, started_at, files_json)
 			VALUES ('${provider}', ?, ?, 'running', ?, ?, ?, ?, ?, ?)
 			ON CONFLICT(source_id) DO UPDATE SET
@@ -140,7 +141,8 @@ export async function beginProviderImport(
 			channel = excluded.channel, started_at = excluded.started_at, finished_at = NULL, files_json = excluded.files_json,
 			write_token = NULL, last_batch_id = 0, last_batch_hash = NULL, last_batch_result = NULL, last_utc_day = NULL,
 			committed_days = 0, committed_points = 0, inserted_days = 0, updated_days = 0, unchanged_days = 0
-			WHERE footprint_imports.status != 'running' OR footprint_imports.expires_at <= ${NOW}`).bind(
+			WHERE footprint_imports.status != 'running' OR footprint_imports.expires_at <= ${NOW}`,
+		).bind(
 			id,
 			expiresAt,
 			fileName,
@@ -271,10 +273,12 @@ export async function putProviderBatch(
 	const now = Date.now();
 	const writeToken = crypto.randomUUID();
 	const statements = [
-		env.DB.prepare(`UPDATE footprint_imports SET last_batch_id = ?, last_batch_hash = ?, last_batch_result = ?, write_token = ?,
+		env.DB.prepare(
+			`UPDATE footprint_imports SET last_batch_id = ?, last_batch_hash = ?, last_batch_result = ?, write_token = ?,
 			last_utc_day = ?, committed_days = ?, committed_points = ?, inserted_days = ?, updated_days = ?, unchanged_days = ?,
 			expires_at = ${NOW} + ? WHERE source_id = '${provider}' AND id = ? AND status = 'running'
-			AND last_batch_id = ? AND expires_at > ${NOW}`).bind(
+			AND last_batch_id = ? AND expires_at > ${NOW}`,
+		).bind(
 			batchId,
 			hash,
 			JSON.stringify(data),
@@ -290,14 +294,16 @@ export async function putProviderBatch(
 			row.last_batch_id,
 		),
 		...days.map((day) =>
-			env.DB.prepare(`INSERT INTO provider_days
+			env.DB.prepare(
+				`INSERT INTO provider_days
 			(source_id, utc_day, record_count, first_at, last_at, payload_bytes, summary_json, data_json, content_hash, updated_at)
 			SELECT '${provider}', ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard}
 			ON CONFLICT(source_id, utc_day) DO UPDATE SET
 			record_count = excluded.record_count, first_at = excluded.first_at, last_at = excluded.last_at,
 			payload_bytes = excluded.payload_bytes, summary_json = excluded.summary_json, data_json = excluded.data_json,
 			content_hash = excluded.content_hash, updated_at = excluded.updated_at
-			WHERE provider_days.content_hash != excluded.content_hash`).bind(
+			WHERE provider_days.content_hash != excluded.content_hash`,
+			).bind(
 				day.utcDay,
 				day.recordCount,
 				day.firstAt,
@@ -327,13 +333,15 @@ export async function putProviderBatch(
 							]),
 				)
 			: []),
-		env.DB.prepare(`DELETE FROM life_events WHERE source_id = '${provider}'
+		env.DB.prepare(
+			`DELETE FROM life_events WHERE source_id = '${provider}'
 			AND occurred_at >= ? AND occurred_at < ?
 			AND ${
 				provider === "pixiu"
 					? `COALESCE(unixepoch(json_extract(data, '$.日期')) * 1000, CAST(floor((occurred_at + ${PIXIU_OFFSET_MS}) / ${FOOTPRINT_DAY_MS}.0) * ${FOOTPRINT_DAY_MS} AS INTEGER))`
 					: `CAST(floor(occurred_at / ${FOOTPRINT_DAY_MS}.0) * ${FOOTPRINT_DAY_MS} AS INTEGER)`
-			} IN (${placeholders}) AND ${guard}`).bind(
+			} IN (${placeholders}) AND ${guard}`,
+		).bind(
 			firstDay.utcDay - (provider === "pixiu" ? PIXIU_OFFSET_MS : 0),
 			lastDay.utcDay + FOOTPRINT_DAY_MS,
 			...keys,
@@ -382,26 +390,18 @@ export async function finishProviderImport(
 	if (provider === "apple-health" && body.status === "complete")
 		await ensureHealthFiles(env.DB, JSON.parse(row.files_json));
 	const now = Date.now();
-	const finish =
-		env.DB.prepare(`UPDATE footprint_imports SET status = ?, finished_at = ?, expires_at = ?
+	const finish = env.DB.prepare(
+		`UPDATE footprint_imports SET status = ?, finished_at = ?, expires_at = ?
 		WHERE source_id = '${provider}' AND id = ? AND status = 'running' AND last_batch_id = ?
-		${body.status === "complete" ? `AND expires_at > ${NOW}` : ""}`).bind(
-			body.status,
-			now,
-			now,
-			id,
-			row.last_batch_id,
-		);
+		${body.status === "complete" ? `AND expires_at > ${NOW}` : ""}`,
+	).bind(body.status, now, now, id, row.last_batch_id);
 	const results = await env.DB.batch([
 		finish,
-		env.DB.prepare(`UPDATE provider_state SET last_imported_at = ?, last_import_channel = ?
+		env.DB.prepare(
+			`UPDATE provider_state SET last_imported_at = ?, last_import_channel = ?
 			WHERE source_id = '${provider}' AND EXISTS (SELECT 1 FROM footprint_imports
-			WHERE source_id = '${provider}' AND id = ? AND status = 'complete' AND finished_at = ?)`).bind(
-			now,
-			row.channel,
-			id,
-			now,
-		),
+			WHERE source_id = '${provider}' AND id = ? AND status = 'complete' AND finished_at = ?)`,
+		).bind(now, row.channel, id, now),
 	]);
 	if (results[0]?.meta.changes !== 1) {
 		const current = await session(env.DB, id, provider);

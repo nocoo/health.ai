@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import {
 	PIXIU_COLUMNS,
 	PIXIU_DAY_MS,
@@ -113,7 +113,7 @@ describe("Pixiu complete daily snapshots", () => {
 			summary: { totals: [] },
 		};
 		const result = await validatePixiuDay(input);
-		expect(PIXIU_COLUMNS).toEqual(columns);
+		expect([...PIXIU_COLUMNS] as string[]).toEqual(columns);
 		expect(result).toMatchObject({
 			utcDay,
 			recordCount: 3,

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { DaySummaryQuery, DaySummaryResult } from "../../src/models/ai.js";
 import { packHealthDay } from "../../src/models/apple-health.js";
 import { buildDayInsights, type DayInsights } from "../../src/models/day-insights.js";
@@ -627,7 +627,7 @@ describe("daily summary evidence", () => {
 		const evidence = await scan(env);
 		expect(evidence.eventCount).toBe(960);
 		expect(Object.entries(evidence.sourceCounts)).toContainEqual(["__proto__", 24]);
-		expect(evidence.sourceCounts.constructor).toBe(24);
+		expect(Object.entries(evidence.sourceCounts)).toContainEqual(["constructor", 24]);
 		expect(Object.values(evidence.samplesBySource).flat().length).toBeLessThanOrEqual(64);
 		expect(Object.keys(evidence.samplesBySource)).toHaveLength(32);
 		expect(prompt(evidence).length).toBeLessThan(40_000);

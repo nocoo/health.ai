@@ -1,5 +1,5 @@
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
 	authenticateAccess,
 	authenticateConnect,
@@ -265,16 +265,19 @@ describe("worker/auth", () => {
 
 			// Mock global fetch for remote JWKS endpoint
 			const originalFetch = globalThis.fetch;
-			globalThis.fetch = async (input: RequestInfo | URL) => {
-				const urlStr = input.toString();
-				if (urlStr.includes("/cdn-cgi/access/certs")) {
-					return new Response(JSON.stringify({ keys: [publicJwk] }), {
-						status: 200,
-						headers: { "Content-Type": "application/json" },
-					});
-				}
-				return originalFetch(input);
-			};
+			globalThis.fetch = Object.assign(
+				async (input: RequestInfo | URL) => {
+					const urlStr = input.toString();
+					if (urlStr.includes("/cdn-cgi/access/certs")) {
+						return new Response(JSON.stringify({ keys: [publicJwk] }), {
+							status: 200,
+							headers: { "Content-Type": "application/json" },
+						});
+					}
+					return originalFetch(input);
+				},
+				{ preconnect: originalFetch.preconnect },
+			);
 
 			try {
 				const env: WorkerEnv = {

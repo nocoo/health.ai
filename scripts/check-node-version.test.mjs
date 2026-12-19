@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { isNodeVersionSupported, parseNodeVersion } from "./check-node-version.mjs";
 
 const supportedRange = "^26.0.0";

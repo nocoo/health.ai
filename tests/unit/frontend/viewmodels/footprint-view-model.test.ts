@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { abortError } from "../helpers";
 
 vi.mock("../../../../src/services/http", async () => {
@@ -368,7 +368,7 @@ describe("Footprint environment loading", () => {
 		vi.mocked(apiGet).mockImplementationOnce(
 			() =>
 				new Promise((resolve) => {
-					finish = resolve;
+					finish = resolve as (value: unknown) => void;
 				}),
 		);
 		const pending = footprintStore.getState().loadTarget();

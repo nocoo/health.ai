@@ -66,10 +66,10 @@ export function summaryQueryFromTimeline(timeline: DayTimeline): DaySummaryQuery
 export function sameSummaryQuery(left: DaySummaryQuery | null, right: DaySummaryQuery): boolean {
 	return Boolean(
 		left &&
-			left.date === right.date &&
-			left.timeZone === right.timeZone &&
-			left.start === right.start &&
-			left.end === right.end,
+		left.date === right.date &&
+		left.timeZone === right.timeZone &&
+		left.start === right.start &&
+		left.end === right.end,
 	);
 }
 

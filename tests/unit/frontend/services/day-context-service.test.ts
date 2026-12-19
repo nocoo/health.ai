@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { DayContextQuery } from "../../../../src/models/day-context";
 import { fetchDaySun, fetchDayWeather } from "../../../../src/services/day-context-service";
 import { apiGet } from "../../../../src/services/http";

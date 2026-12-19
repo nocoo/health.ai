@@ -16,10 +16,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const preCommit = readFileSync(join(repoRoot, ".husky/pre-commit"), "utf8");
-const hookCommand = readFileSync(join(repoRoot, "scripts/run-hook-command.mjs"), "utf8");
-const unitCoverage = readFileSync(join(repoRoot, "scripts/run-unit-coverage.mjs"), "utf8");
-const verifySummary = readFileSync(join(repoRoot, "scripts/verify-coverage-summary.mjs"), "utf8");
+const preCommit = readFileSync(join(repoRoot, ".githooks/pre-commit"), "utf8");
+const verifyLcov = readFileSync(join(repoRoot, "scripts/verify-lcov.ts"), "utf8");
+const gitleaksConfig = readFileSync(join(repoRoot, ".gitleaks.toml"), "utf8");
 const lockfileContent = readFileSync(join(repoRoot, "bun.lock"), "utf8");
 const marker = crypto.randomUUID();
 
@@ -42,7 +41,9 @@ function run(cmd, args, { cwd, env, capture = true, timeout = 90_000 } = {}) {
 			if (child.pid) {
 				try {
 					process.kill(-child.pid, "SIGKILL");
-				} catch {}
+				} catch {
+					// Process group may already have exited before timeout escalation.
+				}
 			}
 			reject(new Error(`timed out: ${[cmd, ...args].join(" ")}`));
 		}, timeout);
@@ -79,48 +80,34 @@ async function waitUntil(check, timeoutMs = 5000) {
 	}
 }
 
-const source = "export function absolute(value: number) { return value < 0 ? -value : value; }\n";
+const source =
+	"export function absolute(value: number) {\n\treturn value < 0 ? -value : value;\n}\n";
 const tests =
-	'import { expect, test } from "vitest"; import { absolute } from "./source"; test("boundaries", () => { expect(absolute(-1)).toBe(1); expect(absolute(0)).toBe(0); expect(absolute(1)).toBe(1); });\n';
-const vitestConfig = `import { defineConfig } from "vitest/config";
-export default defineConfig({
-	test: {
-		allowOnly: false,
-		passWithNoTests: false,
-		include: ["sample.test.ts"],
-		coverage: {
-			provider: "v8",
-			include: ["source.ts"],
-			reporter: ["text", "json-summary", "html"],
-			thresholds: { statements: 95, branches: 95, functions: 95, lines: 95 },
-		},
-	},
-});
-`;
+	'import { expect, test } from "bun:test";\nimport { absolute } from "../../source";\n\ntest("boundaries", () => {\n\texpect(absolute(-1)).toBe(1);\n\texpect(absolute(0)).toBe(0);\n\texpect(absolute(1)).toBe(1);\n});\n';
 const basePackageJson = `${JSON.stringify(
 	{
 		scripts: {
-			"test:coverage": "node scripts/run-unit-coverage.mjs",
-			typecheck: "tsc --noEmit -p tsconfig.json",
-			lint: "biome check --error-on-warnings .",
+			typecheck: "bun check --no-script -p tsconfig.json",
 		},
 	},
 	null,
 	"\t",
 )}\n`;
-const baseBiomeJson = `${JSON.stringify(
-	{
-		files: { includes: ["source.ts", "sample.test.ts"] },
-		formatter: { enabled: false },
-		assist: { enabled: false },
-		linter: {
-			enabled: true,
-			rules: { recommended: true, suspicious: { noDebugger: "warn" } },
-		},
-	},
-	null,
-	"\t",
-)}\n`;
+const baseBunfig = `[fmt]
+useTabs = true
+printWidth = 100
+
+[lint]
+maxWarnings = 0
+
+[lint.rules]
+"bun:test/no-focused-tests" = "error"
+"bun:test/no-disabled-tests" = "error"
+
+[test]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+`;
 
 function ensureNodeModulesLink(repo) {
 	const linkPath = join(repo, "node_modules");
@@ -137,39 +124,46 @@ function unlinkNodeModulesIfPresent(repo) {
 		if (lstatSync(linkPath).isSymbolicLink()) {
 			unlinkSync(linkPath);
 		}
-	} catch {}
+	} catch {
+		// Symlink may already be absent during cleanup.
+	}
 }
 
 function writeFixtureFiles(repo) {
 	mkdirSync(join(repo, "scripts"), { recursive: true });
+	mkdirSync(join(repo, "tests/unit"), { recursive: true });
+	mkdirSync(join(repo, "tests/worker"), { recursive: true });
 	writeFileSync(join(repo, ".git/hooks/pre-commit"), preCommit);
 	chmodSync(join(repo, ".git/hooks/pre-commit"), 0o755);
-	writeFileSync(join(repo, "scripts/run-hook-command.mjs"), hookCommand);
-	writeFileSync(join(repo, "scripts/run-unit-coverage.mjs"), unitCoverage);
-	writeFileSync(join(repo, "scripts/verify-coverage-summary.mjs"), verifySummary);
+	writeFileSync(join(repo, "scripts/verify-lcov.ts"), verifyLcov);
+	writeFileSync(join(repo, ".gitleaks.toml"), gitleaksConfig);
+	writeFileSync(join(repo, "bunfig.toml"), baseBunfig);
 	writeFileSync(join(repo, "package.json"), basePackageJson);
 	writeFileSync(
 		join(repo, "tsconfig.json"),
-		`${JSON.stringify(
-			{
-				compilerOptions: {
-					strict: true,
-					noEmit: true,
-					skipLibCheck: true,
-					target: "ES2022",
-					module: "ESNext",
-					moduleResolution: "Bundler",
-				},
-				files: ["source.ts"],
-			},
-			null,
-			"\t",
-		)}\n`,
+		`{
+	"compilerOptions": {
+		"strict": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "Bundler"
+	},
+	"files": ["source.ts"]
+}
+`,
 	);
-	writeFileSync(join(repo, "biome.json"), baseBiomeJson);
-	writeFileSync(join(repo, "vitest.config.ts"), vitestConfig);
 	writeFileSync(join(repo, "source.ts"), source);
-	writeFileSync(join(repo, "sample.test.ts"), tests);
+	writeFileSync(join(repo, "tests/unit/sample.test.ts"), tests);
+	writeFileSync(
+		join(repo, "tests/worker/placeholder.test.ts"),
+		'import { expect, test } from "bun:test";\n\ntest("ok", () => {\n\texpect(1).toBe(1);\n});\n',
+	);
+	writeFileSync(
+		join(repo, "scripts/check-node-version.test.mjs"),
+		'import { expect, test } from "bun:test";\n\ntest("ok", () => {\n\texpect(1).toBe(1);\n});\n',
+	);
 	writeFileSync(join(repo, "bun.lock"), lockfileContent);
 	writeFileSync(join(repo, ".gitignore"), "node_modules/\ncoverage/\ntest-results/\n");
 	ensureNodeModulesLink(repo);
@@ -185,7 +179,7 @@ function bootstrapEnv(root, home, tmp) {
 		LIFE_VERIFY_CAPTURE: "1",
 		LIFE_TEST_STAGE_READY: join(root, "stage-ready"),
 	};
-	for (const key of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX", "HUSKY"]) {
+	for (const key of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX"]) {
 		delete env[key];
 	}
 	return env;
@@ -208,16 +202,16 @@ async function createFixture({ verifyHook = true } = {}) {
 	writeFixtureFiles(repo);
 	for (const path of [
 		".gitignore",
+		".gitleaks.toml",
+		"bunfig.toml",
 		"package.json",
 		"tsconfig.json",
-		"biome.json",
-		"vitest.config.ts",
 		"source.ts",
-		"sample.test.ts",
+		"tests/unit/sample.test.ts",
+		"tests/worker/placeholder.test.ts",
+		"scripts/check-node-version.test.mjs",
+		"scripts/verify-lcov.ts",
 		"bun.lock",
-		"scripts/run-hook-command.mjs",
-		"scripts/run-unit-coverage.mjs",
-		"scripts/verify-coverage-summary.mjs",
 	]) {
 		git(repo, ["add", path], env);
 	}
@@ -241,7 +235,7 @@ function cleanupFixture({ root, repo }) {
 
 async function rejectCommit(repo, env, label, requiredOutput) {
 	const before = (await gitAsync(repo, ["rev-parse", "HEAD"], env)).trim();
-	let output = "";
+	let output;
 	try {
 		await gitAsync(repo, ["commit", "-m", `test: reject ${label}`], env);
 		throw new Error(`Probe ${label} should have been rejected`);
@@ -285,10 +279,9 @@ const fixtures = [];
 try {
 	const primary = await createFixture({ verifyHook: true });
 	fixtures.push(primary);
-	console.log("已证实：Husky 健康输入提交成功");
+	console.log("已证实：.githooks/pre-commit 健康输入提交成功");
 
 	const extra = await Promise.all([
-		createFixture({ verifyHook: false }),
 		createFixture({ verifyHook: false }),
 		createFixture({ verifyHook: false }),
 	]);
@@ -296,79 +289,48 @@ try {
 
 	const tasks = [
 		async ({ repo, env }) => {
-			writeFileSync(join(repo, "sample.test.ts"), tests.replace("toBe(1)", "toBe(9)"));
-			await gitAsync(repo, ["add", "sample.test.ts"], env);
-			return rejectCommit(repo, env, "unit failure", "FAIL");
+			writeFileSync(join(repo, "tests/unit/sample.test.ts"), tests.replace("toBe(1)", "toBe(9)"));
+			await gitAsync(repo, ["add", "tests/unit/sample.test.ts"], env);
+			return rejectCommit(repo, env, "unit failure", "fail");
 		},
-		...["statements", "branches", "functions", "lines"].map((metric) => async ({ repo, env }) => {
-			writeFileSync(
-				join(repo, "vitest.config.ts"),
-				vitestConfig.replace(`${metric}: 95`, `${metric}: 101`),
-			);
-			await gitAsync(repo, ["add", "vitest.config.ts"], env);
-			return rejectCommit(repo, env, `${metric} coverage`, metric);
-		}),
 		async ({ repo, env }) => {
 			writeFileSync(join(repo, "source.ts"), `${source}debugger;\n`);
 			await gitAsync(repo, ["add", "source.ts"], env);
-			return rejectCommit(repo, env, "lint warn", "noDebugger");
+			return rejectCommit(repo, env, "lint error", "debugger");
 		},
 		async ({ repo, env }) => {
-			writeFileSync(join(repo, "source.ts"), `${source}debugger;\n`);
-			writeFileSync(join(repo, "biome.json"), baseBiomeJson.replace('"warn"', '"error"'));
-			await gitAsync(repo, ["add", "source.ts", "biome.json"], env);
-			return rejectCommit(repo, env, "lint error", "noDebugger");
-		},
-		async ({ repo, env }) => {
-			writeFileSync(join(repo, "source.ts"), `${source}const invalid: string = 1;\n`);
+			writeFileSync(join(repo, "source.ts"), `${source}export const invalid: string = 1;\n`);
 			await gitAsync(repo, ["add", "source.ts"], env);
 			return rejectCommit(repo, env, "type error", "TS2322");
 		},
 		async ({ repo, env }) => {
 			writeFileSync(
-				join(repo, "sample.test.ts"),
+				join(repo, "tests/unit/sample.test.ts"),
 				tests.replace('test("boundaries"', 'test.only("boundaries"'),
 			);
-			await gitAsync(repo, ["add", "sample.test.ts"], env);
-			return rejectCommit(repo, env, "focused test", ".only");
+			await gitAsync(repo, ["add", "tests/unit/sample.test.ts"], env);
+			return rejectCommit(repo, env, "focused test", "no-focused-tests");
 		},
 		async ({ repo, env }) => {
 			writeFileSync(
-				join(repo, "sample.test.ts"),
+				join(repo, "tests/unit/sample.test.ts"),
 				tests.replace('test("boundaries"', 'test.skip("boundaries"'),
 			);
-			await gitAsync(repo, ["add", "sample.test.ts"], env);
-			return rejectCommit(repo, env, "skipped suite", "threshold");
-		},
-		async ({ repo, env }) => {
-			writeFileSync(join(repo, "source.ts"), source.replace("-value", "value"));
-			await gitAsync(repo, ["add", "source.ts"], env);
-			return rejectCommit(repo, env, "staged logic bug", "FAIL");
+			await gitAsync(repo, ["add", "tests/unit/sample.test.ts"], env);
+			return rejectCommit(repo, env, "skipped suite", "no-disabled-tests");
 		},
 		async ({ repo, env }) => {
 			writeFileSync(join(repo, "source.ts"), source.replace("-value", "value"));
 			await gitAsync(repo, ["add", "source.ts"], env);
 			writeFileSync(join(repo, "source.ts"), source);
-			return rejectCommit(repo, env, "staged bug with unstaged fix", "FAIL");
-		},
-		async ({ repo, env }) => {
-			const manifest = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
-			manifest.scripts.typecheck = "definitely-missing-life-tool";
-			writeFileSync(join(repo, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
-			await gitAsync(repo, ["add", "package.json"], env);
-			return rejectCommit(repo, env, "missing tool");
-		},
-		async ({ repo, env }) => {
-			writeFileSync(join(repo, "scripts/run-unit-coverage.mjs"), "process.exit(0);\n");
-			await gitAsync(repo, ["add", "scripts/run-unit-coverage.mjs"], env);
-			return rejectCommit(repo, env, "missing coverage report", "coverage summary is missing");
+			return rejectCommit(repo, env, "staged bug with unstaged fix", "fail");
 		},
 		async ({ repo, env }) => {
 			writeFileSync(
-				join(repo, "scripts/run-unit-coverage.mjs"),
+				join(repo, "scripts/verify-lcov.ts"),
 				'import { writeFileSync } from "node:fs";\nwriteFileSync(process.env.LIFE_TEST_STAGE_READY, String(process.pid));\nsetInterval(() => {}, 60_000);\n',
 			);
-			await gitAsync(repo, ["add", "scripts/run-unit-coverage.mjs"], env);
+			await gitAsync(repo, ["add", "scripts/verify-lcov.ts"], env);
 			const child = spawn("sh", [join(repo, ".git/hooks/pre-commit")], {
 				cwd: repo,
 				env,

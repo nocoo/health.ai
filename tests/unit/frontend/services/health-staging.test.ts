@@ -1,5 +1,5 @@
 import { IDBDatabase, IDBFactory, IDBIndex } from "fake-indexeddb";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { HealthNode } from "../../../../src/models/health-types";
 import { createHealthStaging, deleteHealthStaging } from "../../../../src/services/health-staging";
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { importFile } from "../../../src/models/import";
 import type { ImportProgress, ImportRecord, ImportSourceId } from "../../../src/models/types";
 

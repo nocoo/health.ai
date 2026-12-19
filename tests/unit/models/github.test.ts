@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
 	githubActivitySchema,
 	githubCommitSchema,
@@ -53,7 +53,7 @@ describe("GitHub daily events", () => {
 		}));
 		expect(records.filter((event) => event.data.action === "issue-opened")).toHaveLength(2);
 		expect(records.filter((event) => event.data.action === "issue-closed")).toHaveLength(2);
-		expect(records.find((event) => event.data.number === 31)?.content).toBe(issue.body);
+		expect(records.find((event) => event.data.number === 31)?.content).toBe(issue.body ?? "");
 		expect(records.find((event) => event.data.number === 32)?.data.state).toBe("issue-open");
 		expect(records.find((event) => event.data.tag === "v2.0.41")).toMatchObject({
 			content: release.body,

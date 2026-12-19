@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { DayInsights, TrackPoint } from "../../../src/models/day-insights";
 import type { NamedPlace } from "../../../src/models/general-settings";
 import { buildGpsJourneys } from "../../../src/models/gps-journeys";

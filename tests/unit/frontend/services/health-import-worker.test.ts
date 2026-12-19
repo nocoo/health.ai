@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "bun:test";
 import { packHealthDay } from "../../../../src/models/apple-health";
 import type {
 	HealthImportReceipt,

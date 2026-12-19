@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "bun:test";
 import { createDiskHealthStaging, openHealthDirectory } from "../../../scripts/health-staging";
 import { parseHealthExport } from "../../../src/models/apple-health";
 import { HEALTH_DAY_MS, type HealthNode } from "../../../src/models/health-types";

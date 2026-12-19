@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type {
 	DataOverview,
 	FootprintBatchReceipt,
@@ -191,10 +191,13 @@ describe("import leases and retries", () => {
 		expect(stored()).toEqual(before);
 		await expect(batch(session.id, [await day(DAY, [100])])).rejects.toMatchObject({ status: 409 });
 		expect(await finish(session.id)).toEqual({
-			...first,
-			batchId: undefined,
-			days: undefined,
+			sessionId: first.sessionId,
 			status: "complete",
+			committedDays: first.committedDays,
+			committedPoints: first.committedPoints,
+			insertedDays: first.insertedDays,
+			updatedDays: first.updatedDays,
+			unchangedDays: first.unchangedDays,
 		});
 		expect((await finish(session.id)).status).toBe("complete");
 		await expect(finish(session.id, "cancelled")).rejects.toMatchObject({ status: 409 });

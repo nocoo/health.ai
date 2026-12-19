@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { abortError } from "../helpers";
 
 vi.mock("../../../../src/services/ai-service", () => ({
@@ -380,8 +380,11 @@ describe("daySummaryStore", () => {
 		});
 		await daySummaryStore.getState().load(query);
 		let rejectOld: (reason: unknown) => void = () => {};
-		let finishNew: (result: { summary: null; stale: boolean; eventCount: number }) => void =
-			() => {};
+		let finishNew: (result: {
+			summary: null;
+			stale: boolean;
+			eventCount: number;
+		}) => void = () => {};
 		generateSummary.mockImplementationOnce(
 			() =>
 				new Promise((_, reject) => {

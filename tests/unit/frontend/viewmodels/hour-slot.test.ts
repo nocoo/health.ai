@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { describeHourSlot } from "../../../../src/viewmodels/hour-slot";
 import { eventFixture } from "../helpers";
 

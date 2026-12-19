@@ -1,4 +1,4 @@
-import { vi } from "vitest";
+import { vi } from "bun:test";
 import type {
 	Connect,
 	CreatedConnect,
@@ -98,6 +98,8 @@ export function importRecordFixture(overrides: Partial<ImportRecord> = {}): Impo
 	};
 }
 
-export function stubFetch(handler: typeof fetch): void {
-	vi.stubGlobal("fetch", handler);
+export function stubFetch(
+	handler: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
+): void {
+	vi.stubGlobal("fetch", Object.assign(handler, { preconnect: fetch.preconnect }));
 }

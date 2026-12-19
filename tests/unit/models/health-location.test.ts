@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { type FootprintPoint, validateFootprintDay } from "../../../src/models/footprint";
 import type { SleepNight } from "../../../src/models/health-insights";
 import { interpretSleepLocation } from "../../../src/models/health-location";

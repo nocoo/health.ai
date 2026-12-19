@@ -3,7 +3,7 @@
 	"compilerOptions": {
 		"lib": ["ES2022", "DOM", "DOM.Iterable"],
 		"jsx": "react-jsx",
-		"types": ["node", "@cloudflare/workers-types"]
+		"types": ["node", "bun", "@cloudflare/workers-types"]
 	},
 	"include": ["tests/unit", "tests/worker", ".cloudflare/types/index.d.ts"]
 }

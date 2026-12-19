@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { CacheClearResult, CacheOverview } from "../../../../src/models/cache";
 
 vi.mock("../../../../src/services/cache-service", () => ({

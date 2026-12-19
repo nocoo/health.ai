@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { abortError, connectFixture, createdConnectFixture } from "../helpers";
 
 vi.mock("../../../../src/services/connects-service", () => ({

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { DaySourceSettings } from "../../../../src/models/day-sources";
 
 vi.mock("../../../../src/services/day-sources-service", () => ({

@@ -207,14 +207,16 @@ export async function handlePutAiSettings(request: Request, env: WorkerEnv): Pro
 			encryptedApiKey = existing.encrypted_api_key;
 		}
 	}
-	await env.DB.prepare(`
+	await env.DB.prepare(
+		`
 		INSERT INTO ai_settings (id, provider, model, base_url, sdk_type, auth_type, encrypted_api_key, updated_at)
 		VALUES ('default', ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
 			provider = excluded.provider, model = excluded.model, base_url = excluded.base_url,
 			sdk_type = excluded.sdk_type, auth_type = excluded.auth_type,
 			encrypted_api_key = excluded.encrypted_api_key, updated_at = excluded.updated_at
-	`)
+	`,
+	)
 		.bind(
 			provider,
 			config.model,
@@ -265,8 +267,7 @@ export function extractAiOutput(raw: unknown): string {
 	if (typeof record.response === "string") return answerText(record.response);
 	if (!Array.isArray(record.choices)) return "";
 	const first = record.choices[0] as
-		| { message?: { content?: unknown }; text?: unknown; finish_reason?: string }
-		| undefined;
+		{ message?: { content?: unknown }; text?: unknown; finish_reason?: string } | undefined;
 	if (first?.finish_reason === "length") return "";
 	if (typeof first?.message?.content === "string") return answerText(first.message.content);
 	return typeof first?.text === "string" ? answerText(first.text) : "";
@@ -325,12 +326,12 @@ export async function generateAiText(
 							...(config.authType === "bearer"
 								? { authToken: config.apiKey }
 								: { apiKey: config.apiKey }),
-							fetch: boundedAiFetch,
+							fetch: boundedAiFetch as typeof fetch,
 						})(config.model)
 					: (await import("@ai-sdk/openai")).createOpenAI({
 							baseURL,
 							apiKey: config.apiKey,
-							fetch: boundedAiFetch,
+							fetch: boundedAiFetch as typeof fetch,
 						})(config.model);
 			const result = await generateText({
 				model,

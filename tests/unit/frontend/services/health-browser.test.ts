@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type {
 	HealthImportReceipt,
 	HealthPlan,
@@ -74,7 +74,10 @@ class FakeWorker {
 }
 
 beforeEach(() => vi.spyOn(staging, "deleteHealthStaging").mockResolvedValue());
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+	vi.useRealTimers();
+	vi.restoreAllMocks();
+});
 
 describe("browser health preview", () => {
 	it("keeps summary metadata and original extrema while excluding compressed bodies", () => {
@@ -106,7 +109,7 @@ describe("health browser Worker session", () => {
 			return worker;
 		});
 		vi.stubGlobal("Worker", workerFactory);
-		expect(createHealthWorker()).toBe(worker);
+		expect(createHealthWorker() as unknown).toBe(worker);
 		const session = new HealthBrowserSession();
 		const onProgress = vi.fn();
 		const relative = new File(["gpx"], "ride.gpx");

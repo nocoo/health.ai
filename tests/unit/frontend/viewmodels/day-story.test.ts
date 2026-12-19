@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { buildDayInsights } from "../../../../src/models/day-insights";
 import { buildDayTimeline } from "../../../../src/models/time";
 import type { DayTimeline, LifeEvent } from "../../../../src/models/types";

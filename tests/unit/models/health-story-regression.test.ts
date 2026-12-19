@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { buildHealthStory } from "../../../src/models/health-insights";
 import type { JsonValue, LifeEvent } from "../../../src/models/types";
 

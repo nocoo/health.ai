@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { SleepSegment } from "../../../../src/models/health-insights";
 import { buildSleepStageChart } from "../../../../src/viewmodels/sleep-stage-chart";
 

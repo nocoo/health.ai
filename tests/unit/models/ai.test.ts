@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
 	MAX_SUMMARY_REVISION,
 	validateSummaryGenerateInput,
@@ -29,7 +29,7 @@ describe("daily summary UTC window validation", () => {
 	])("accepts the full local day %s in %s", (date, timeZone, start, end) => {
 		expect(validateSummaryQuery({ date, timeZone, start, end }).date).toBe(date);
 	});
-	it.each([
+	const invalidWindows = [
 		null,
 		false,
 		[],
@@ -49,9 +49,12 @@ describe("daily summary UTC window validation", () => {
 		{ ...query, start: "2026-09-12T16:00:00.001Z" },
 		{ ...query, end: "2026-09-13T15:59:59.999Z" },
 		{ ...query, end: "2026-09-13T16:00:00.001Z" },
-	])("rejects a malformed or forged day window %#", (input) => {
-		expect(() => validateSummaryQuery(input)).toThrow();
-	});
+	];
+	for (const [index, input] of invalidWindows.entries()) {
+		it(`rejects a malformed or forged day window ${index}`, () => {
+			expect(() => validateSummaryQuery(input)).toThrow();
+		});
+	}
 });
 
 describe("diary revision notes", () => {

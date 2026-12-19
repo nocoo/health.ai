@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { postImportBatch } from "../../../../src/services/imports-service";
 import { importRecordFixture, jsonResponse, stubFetch } from "../helpers";
 

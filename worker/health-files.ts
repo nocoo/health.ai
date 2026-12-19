@@ -153,8 +153,10 @@ export async function putHealthFilePart(
 		env.DB.prepare(
 			`UPDATE footprint_imports SET expires_at = ${NOW} + ? WHERE source_id = 'apple-health' AND id = ? AND status = 'running' AND expires_at > ${NOW}`,
 		).bind(HEALTH_LIMITS.leaseMs, id),
-		env.DB.prepare(`INSERT INTO health_file_parts (file_hash, part, raw_bytes, payload_bytes, content_hash, body)
-			SELECT ?, ?, ?, ?, ?, ? WHERE ${guard} ON CONFLICT(file_hash, part) DO NOTHING`).bind(
+		env.DB.prepare(
+			`INSERT INTO health_file_parts (file_hash, part, raw_bytes, payload_bytes, content_hash, body)
+			SELECT ?, ?, ?, ?, ?, ? WHERE ${guard} ON CONFLICT(file_hash, part) DO NOTHING`,
+		).bind(
 			file.contentHash,
 			part.part,
 			part.rawBytes,
@@ -163,13 +165,15 @@ export async function putHealthFilePart(
 			part.body,
 			id,
 		),
-		env.DB.prepare(`INSERT INTO health_files (path, kind, first_at, last_at, record_count, raw_bytes, content_hash, manifest_json, updated_at)
+		env.DB.prepare(
+			`INSERT INTO health_files (path, kind, first_at, last_at, record_count, raw_bytes, content_hash, manifest_json, updated_at)
 			SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard}
 			AND (SELECT COUNT(*) FROM health_file_parts WHERE file_hash = ?) = ?
 			ON CONFLICT(path) DO UPDATE SET kind = excluded.kind, first_at = excluded.first_at, last_at = excluded.last_at,
 			record_count = excluded.record_count, raw_bytes = excluded.raw_bytes, content_hash = excluded.content_hash,
 			manifest_json = excluded.manifest_json, updated_at = excluded.updated_at
-			WHERE health_files.content_hash != excluded.content_hash`).bind(
+			WHERE health_files.content_hash != excluded.content_hash`,
+		).bind(
 			file.path,
 			file.kind,
 			file.firstAt,
@@ -212,11 +216,12 @@ export async function readHealthFile(env: WorkerEnv, url: URL): Promise<Response
 		return jsonResponse({ data: { ...manifest, parts: results } });
 	}
 	if (!/^\d+$/.test(index)) throw new ApiError(400, "invalid_file_part", "Use a valid part number");
-	const part =
-		await env.DB.prepare(`SELECT part, raw_bytes AS rawBytes, payload_bytes AS payloadBytes,
-		content_hash AS contentHash, body FROM health_file_parts WHERE file_hash = ? AND part = ?`)
-			.bind(file.content_hash, Number(index))
-			.first<HealthFilePart>();
+	const part = await env.DB.prepare(
+		`SELECT part, raw_bytes AS rawBytes, payload_bytes AS payloadBytes,
+		content_hash AS contentHash, body FROM health_file_parts WHERE file_hash = ? AND part = ?`,
+	)
+		.bind(file.content_hash, Number(index))
+		.first<HealthFilePart>();
 	if (!part) throw new ApiError(404, "file_part_not_found", "Health attachment part not found");
 	return jsonResponse({ data: part });
 }
@@ -224,9 +229,11 @@ export async function readHealthFile(env: WorkerEnv, url: URL): Promise<Response
 /** Only the current import manifest and committed paths can own pending parts. */
 export async function collectUnusedHealthParts(db: D1Database): Promise<void> {
 	await db
-		.prepare(`DELETE FROM health_file_parts
+		.prepare(
+			`DELETE FROM health_file_parts
 		WHERE file_hash NOT IN (SELECT content_hash FROM health_files)
 		AND file_hash NOT IN (SELECT json_extract(value, '$.contentHash') FROM footprint_imports, json_each(files_json)
-			WHERE source_id = 'apple-health' AND status = 'running' AND expires_at > ${NOW})`)
+			WHERE source_id = 'apple-health' AND status = 'running' AND expires_at > ${NOW})`,
+		)
 		.run();
 }

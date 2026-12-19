@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { withD1Retry } from "../../worker/database";
 import { readGeneralSettings } from "../../worker/general-settings";
 import { handleGetLive } from "../../worker/routes";

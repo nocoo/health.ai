@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import {
 	decodeHealthPart,
 	decodeHealthSeries,
@@ -341,7 +341,9 @@ describe("lossless HealthData import", () => {
 				(series) => series.payloadBytes <= HEALTH_LIMITS.seriesBytes,
 			),
 		).toBe(true);
-		expect(await validateHealthDay(first.days[0])).toEqual(first.days[0]);
+		expect(await validateHealthDay(first.days[0])).toEqual(
+			first.days[0] as NonNullable<(typeof first.days)[0]>,
+		);
 	}, 30000);
 
 	it("splits by decoded limits even when repetitive content compresses well", async () => {
@@ -349,7 +351,9 @@ describe("lossless HealthData import", () => {
 		const result = await plan(text.repeat(850));
 		expect(result.seriesCount).toBe(2);
 		expect(result.days[0]?.recordCount).toBe(850);
-		expect(await validateHealthDay(result.days[0])).toEqual(result.days[0]);
+		expect(await validateHealthDay(result.days[0])).toEqual(
+			result.days[0] as NonNullable<(typeof result.days)[0]>,
+		);
 	}, 30000);
 
 	it("partitions original attachments at exactly 512 KiB without changing bytes", async () => {
@@ -493,7 +497,7 @@ describe("lossless HealthData import", () => {
 });
 
 describe("health trust boundary", () => {
-	it.each([
+	const invalidDays = [
 		null,
 		[],
 		{},
@@ -502,9 +506,12 @@ describe("health trust boundary", () => {
 		{ utcDay: 8640000000000000 },
 		{ utcDay: UTC_DAY, data: {} },
 		{ utcDay: UTC_DAY, data: { v: 2, series: [] } },
-	])("rejects invalid day structure %j", async (value) => {
-		await expect(validateHealthDay(value)).rejects.toThrow();
-	});
+	];
+	for (const value of invalidDays) {
+		it(`rejects invalid day structure ${JSON.stringify(value)}`, async () => {
+			await expect(validateHealthDay(value)).rejects.toThrow();
+		});
+	}
 
 	it("verifies day metadata, series metadata, canonical content and dimension ordering", async () => {
 		const original = (await plan()).days[0] as HealthDay;

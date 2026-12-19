@@ -70,9 +70,11 @@ interface State {
 
 function providerState(db: DatabaseSync, provider: string): State {
 	const row = db
-		.prepare(`SELECT revision, record_count AS recordCount, data_rows AS dataRows,
+		.prepare(
+			`SELECT revision, record_count AS recordCount, data_rows AS dataRows,
 			payload_bytes AS payloadBytes, last_changed_at AS lastChangedAt
-			FROM provider_state WHERE source_id = ?`)
+			FROM provider_state WHERE source_id = ?`,
+		)
 		.get(provider);
 	check(row, "Missing provider state");
 	return { ...row } as unknown as State;
@@ -441,11 +443,13 @@ export function verifyHealth(db: DatabaseSync, codecDirectory: string) {
 		"Health provider totals mismatch",
 	);
 	const receipt = db
-		.prepare(`SELECT status, total_days AS totalDays, total_points AS totalRecords,
+		.prepare(
+			`SELECT status, total_days AS totalDays, total_points AS totalRecords,
 		committed_days AS committedDays, committed_points AS committedRecords,
 		inserted_days AS insertedDays, updated_days AS updatedDays, unchanged_days AS unchangedDays,
 		started_at AS startedAt, finished_at AS finishedAt
-		FROM footprint_imports WHERE source_id = 'apple-health'`)
+		FROM footprint_imports WHERE source_id = 'apple-health'`,
+		)
 		.get() as
 		| {
 				status: string;

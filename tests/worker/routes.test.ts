@@ -1,5 +1,5 @@
 import type { SQLInputValue } from "node:sqlite";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { Connect, EventPage, IngestReceipt, Source } from "../../src/models/types.js";
 import {
 	handleDeleteConnect,

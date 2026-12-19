@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildDayInsights, createDayInsightsCollector } from "../../../src/models/day-insights";
 import type { JsonValue, LifeEvent } from "../../../src/models/types";
 

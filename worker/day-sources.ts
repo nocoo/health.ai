@@ -250,10 +250,12 @@ async function readProvider(
 				: await fetchFireflyDay(query, signal);
 		const fetchedAt = Date.now();
 		await withD1Retry(() =>
-			env.DB.prepare(`INSERT INTO day_source_cache (provider, date, timezone, start_at, end_at, source_version, data_json, fetched_at)
+			env.DB.prepare(
+				`INSERT INTO day_source_cache (provider, date, timezone, start_at, end_at, source_version, data_json, fetched_at)
 			SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM day_source_settings WHERE provider = ? AND enabled = 1 AND updated_at = ?)
 			ON CONFLICT(provider, date, timezone, start_at, end_at) DO UPDATE SET source_version = excluded.source_version, data_json = excluded.data_json, fetched_at = excluded.fetched_at
-			WHERE excluded.source_version > day_source_cache.source_version OR (excluded.source_version = day_source_cache.source_version AND excluded.fetched_at >= day_source_cache.fetched_at)`)
+			WHERE excluded.source_version > day_source_cache.source_version OR (excluded.source_version = day_source_cache.source_version AND excluded.fetched_at >= day_source_cache.fetched_at)`,
+			)
 				.bind(...bindings, JSON.stringify(events), fetchedAt, provider, row.updated_at)
 				.run(),
 		);
@@ -408,15 +410,10 @@ export async function handleDaySourceSettings(
 	if (provider === "github" && enabled && (!encrypted || !accountId || !accountLogin))
 		throw new ApiError(400, "invalid_settings", "请先填写 GitHub PAT。");
 	await env.DB.batch([
-		env.DB.prepare(`INSERT INTO day_source_settings (provider, enabled, encrypted_api_key, updated_at, account_id, account_login) VALUES (?, ?, ?, ?, ?, ?)
-			ON CONFLICT(provider) DO UPDATE SET enabled = excluded.enabled, encrypted_api_key = excluded.encrypted_api_key, account_id = excluded.account_id, account_login = excluded.account_login, updated_at = MAX(excluded.updated_at, day_source_settings.updated_at + 1)`).bind(
-			provider,
-			enabled ? 1 : 0,
-			encrypted,
-			Date.now(),
-			accountId,
-			accountLogin,
-		),
+		env.DB.prepare(
+			`INSERT INTO day_source_settings (provider, enabled, encrypted_api_key, updated_at, account_id, account_login) VALUES (?, ?, ?, ?, ?, ?)
+			ON CONFLICT(provider) DO UPDATE SET enabled = excluded.enabled, encrypted_api_key = excluded.encrypted_api_key, account_id = excluded.account_id, account_login = excluded.account_login, updated_at = MAX(excluded.updated_at, day_source_settings.updated_at + 1)`,
+		).bind(provider, enabled ? 1 : 0, encrypted, Date.now(), accountId, accountLogin),
 		env.DB.prepare("DELETE FROM day_source_cache WHERE provider = ?").bind(provider),
 	]);
 	return jsonResponse({ data: publicSettings(await readDaySourceSettings(env)) });

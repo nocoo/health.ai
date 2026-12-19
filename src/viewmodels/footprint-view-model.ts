@@ -9,13 +9,7 @@ import { apiGet, isAbortError } from "../services/http";
 import { type LoadStatus, toErrorMessage } from "./errors";
 
 export type FootprintStatus =
-	| "idle"
-	| "reading"
-	| "preview"
-	| "uploading"
-	| "success"
-	| "error"
-	| "cancelled";
+	"idle" | "reading" | "preview" | "uploading" | "success" | "error" | "cancelled";
 
 export interface FootprintViewState {
 	fileName: string | null;
