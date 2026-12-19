@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.0.12 — 2026-12-19
+
+- Migrate formatting, linting, typechecking, and unit tests from Biome, `tsc`, and Vitest to native Bun 1.5 tooling (`bun fmt`, `bun lint`, `bun check`, and `bun test`) with `scripts/verify-lcov.ts`.
+- Bump `packageManager`, `@types/bun`, and CI runtime to Bun `1.5.0`, bump `nocoo/base-ci` to `v2026.28`, replace `.husky` with `.githooks/`, and remove obsolete `biome.json`, `vitest.config.ts`, and wrapper scripts.
+
 ## v2.0.11 — 2026-12-19
 
 - Bump `nocoo/base-ci` from `v2026.26` to `v2026.27` and Node.js to `26.15.1` (CVE-2026-143945).
